@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open Store</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      text-align: center;
+      color: #002cbb;
+      margin-top: 20px;
+    }
+
+    .mainter {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 20px;
+      margin: 30px auto;
+      flex-wrap: wrap;
+      max-width: 1200px;
+    }
+
+    .container, .card, .cards {
+      flex: 1;
+      min-width: 250px;
+      max-width: 350px;
+      height: 420px;
+      border: 1px solid #ccc;
+      border-radius: 15px;
+      background: #fff;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .heading, .card__title, .card__titles {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #3019c6;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .form, .card__form, .card__forms {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .input-field {
+      position: relative;
+      width: 100%;
+    }
+
+    .input-field input, .card__form input, .card__forms input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #aaa;
+      font-size: 1rem;
+    }
+
+    .input-field label {
+      position: absolute;
+      top: -8px;
+      left: 10px;
+      background: #fff;
+      padding: 0 5px;
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .btn, .card__form button, .card__forms button, .clear-btn {
+      background: linear-gradient(135deg, #0034de, #006eff);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn:hover, .card__form button:hover, .card__forms button:hover, .clear-btn:hover {
+      background: linear-gradient(135deg, #002cbb, #0040ff);
+    }
+
+    .result {
+      margin-top: 15px;
+      text-align: center;
+      color: #333;
+    }
+
+    /* Center the clear button under all cards */
+    .clear-container {
+      text-align: center;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Open Store</h1><hr>
+
+  <div class="mainter">
+    <!-- Form box -->
+    <div class="container">
+      <div class="heading">ENTER DETAILS</div>
+      <form class="form">
+        <div class="input-field">
+          <input id="brandname" required type="text" />
+          <label for="brandname">Car Brand</label>
+        </div>
+        <div class="input-field">
+          <input required type="text" id="carprice"/>
+          <label for="carprice">Price</label>
+        </div>
+        <div class="input-field">
+          <input required type="text" id="carkey"/>
+          <label for="carkey">Key</label>
+        </div>
+        <button onclick="storedata()" type="button" class="btn">Store Records</button>
+      </form>
+    </div>
+
+    <!-- Retrieve card -->
+    <div class="card">
+      <span class="card__title">Retrieve Item</span>
+      <div class="card__form">
+        <input placeholder="Enter Key" id="search" type="text">
+        <button onclick="retriveitem()">Retrieve Item</button>
+      </div>
+      <div id="result" class="result"></div>
+    </div>
+
+    <!-- Delete card -->
+    <div class="cards">
+      <span class="card__titles">Delete Item</span>
+      <div class="card__forms">
+        <input placeholder="Enter Key" id="deleteKey" type="text">
+        <button onclick="removeItem()">Remove Record</button>
+      </div>
+      <div id="deleteResult" class="result"></div>
+    </div>
+  </div>
+
+  <!-- Clear All Button -->
+  <div class="clear-container">
+    <button class="clear-btn" onclick="clearAll()">Clear All Records</button>
+  </div>
+
+  <script>
+    function storedata(){
+      const car_details = {
+        car_brand: document.getElementById("brandname").value,
+        car_price: document.getElementById("carprice").value,
+        car_key: document.getElementById("carkey").value
+      }
+
+      if(car_details.car_brand=="" || car_details.car_price=="" || car_details.car_key==""){
+        alert("Please fill all details");
+      } else {
+        if(localStorage.getItem(car_details.car_key)){
+          alert("Key already exists in records");
+        } else {
+          localStorage.setItem(car_details.car_key, JSON.stringify(car_details));
+          alert("Details added successfully");
+        }
+      }
+    }
+
+    function retriveitem(){
+      const key_pass = document.getElementById("search").value;
+      const resultDiv = document.getElementById("result");
+
+      if(localStorage.getItem(key_pass)){
+        const details = JSON.parse(localStorage.getItem(key_pass));
+        resultDiv.innerHTML = `
+          <h3>Car Brand: ${details.car_brand}</h3>
+          <h3>Car Price: ${details.car_price}</h3>
+        `;
+      } else {
+        alert("No details found");
+        resultDiv.innerHTML = "";
+      }
+    }
+
+    function removeItem(){
+      const key_pass = document.getElementById("deleteKey").value;
+      const deleteResult = document.getElementById("deleteResult");
+
+      if(localStorage.getItem(key_pass)){
+        localStorage.removeItem(key_pass);
+        deleteResult.innerHTML = `<h3>Record with key "${key_pass}" removed.</h3>`;
+      } else {
+        alert("No record found for this key");
+        deleteResult.innerHTML = "";
+      }
+    }
+
+    function clearAll(){
+      if(confirm("Are you sure you want to clear ALL records?")){
+        localStorage.clear();
+        alert("All records cleared successfully");
+        document.getElementById("result").innerHTML = "";
+        document.getElementById("deleteResult").innerHTML = "";
+      }
+    }
+  </script>
+</body>
+</html>
+
+
+
